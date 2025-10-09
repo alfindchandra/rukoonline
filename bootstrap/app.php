@@ -11,7 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Register your custom middleware here
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CheckRole::class,
+            'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        ]);
+        
+        // Web middleware group
+        $middleware->web(append: [
+          
+         
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

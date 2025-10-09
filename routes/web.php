@@ -1,33 +1,31 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Ruko\DashboardController as RukoDashboardController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
 
-// Redirect root to login
-Route::get('/', function () {
-    return redirect()->route('login');
-});
-
-// Auth Routes
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/', [LoginController::class, 'showLoginForm'])->name('fromlogin');
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login']);
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+// Admin Routes
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
-// Dashboard Routes with Role Protection
-Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('admin.dashboard');
 });
 
-Route::middleware(['auth', 'role:ruko'])->group(function () {
-    Route::get('/ruko/dashboard', [DashboardController::class, 'rukoDashboard'])->name('ruko.dashboard');
+// Ruko Routes  
+Route::middleware(['auth', 'role:ruko'])->prefix('ruko')->group(function () {
+    Route::get('/dashboard', [RukoDashboardController::class, 'index'])->name('ruko.dashboard');
+    
+    
+});
+
+// Authenticated Routes (Both Admin & Ruko)
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
