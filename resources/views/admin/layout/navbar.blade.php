@@ -1,7 +1,7 @@
 <nav class="mt-6">
             <div class="px-4 space-y-2">
                 <!-- Dashboard -->
-                <a href="#" class="nav-link flex items-center px-4 py-3 text-primary-600 bg-green-50 rounded-lg group">
+                <a href="{{ route('admin.dashboard') }}" class="nav-link flex items-center px-4 py-3 text-primary-600 bg-green-50 rounded-lg group">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"/>
@@ -33,6 +33,30 @@
                     </div>
                 </div>
 
+                <!-- Pusat -->
+                <div class="dropdown-menu">
+                    <button class="dropdown-toggle nav-link flex items-center justify-between w-full px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 group">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            <span class="sidebar-text ml-3">Data Pusat</span>
+                        </div>
+                        <svg class="w-4 h-4 sidebar-text transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-content hidden ml-4 mt-2 space-y-1 sidebar-text">
+                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                           
+                            Peneriamaan Barang
+                        </a>
+                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                            Transfer Ke Ruko
+                        </a>
+                    </div>
+                </div>
+
                 <!-- Stok Dropdown -->
                 <div class="dropdown-menu">
                     <button class="dropdown-toggle nav-link flex items-center justify-between w-full px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 group">
@@ -47,13 +71,13 @@
                         </svg>
                     </button>
                     <div class="dropdown-content hidden ml-4 mt-2 space-y-1 sidebar-text">
-                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <a href="{{ route('admin.stock.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
                             Stok Saat Ini
                         </a>
-                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <a href="{{ route('admin.stock.receipts.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
                             Penerimaan Barang
                         </a>
-                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <a href="{{ route('admin.stock.transfers.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
                             Transfer Antar Ruko
                         </a>
                         <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">

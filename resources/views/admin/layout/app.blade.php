@@ -6,7 +6,34 @@
     <title>Dashboard Ruko - {{ Auth::user()->ruko_name }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+    
+    <style>
+        /* Navbar scrollable */
+        .navbar-scroll {
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        /* Custom scrollbar untuk navbar */
+        .navbar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .navbar-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .navbar-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 10px;
+        }
+        
+        .navbar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+    </style>
 </head>
 <body class="bg-gray-50">
     <!-- Mobile Sidebar Overlay -->
@@ -35,8 +62,10 @@
             </button>
         </div>
 
-        <!-- Navigation -->
-        @include('admin.layout.navbar')
+        <!-- Navigation - Dengan Scroll -->
+        <div class="navbar-scroll">
+            @include('admin.layout.navbar')
+        </div>
     </div>
 
     <!-- Main Content -->
@@ -46,40 +75,38 @@
 
         <!-- Content -->
         <main class="p-6">
-               <div id="searchPopup" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-lg w-full max-w-md p-4 shadow-xl transform transition-all">
-            <!-- Header Popup -->
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-800">Pencarian</h3>
-                <button id="closePopup" class="p-1 hover:bg-gray-100 rounded-lg transition">
-                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
+            <div id="searchPopup" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+                <div class="bg-white rounded-lg w-full max-w-md p-4 shadow-xl transform transition-all">
+                    <!-- Header Popup -->
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Pencarian</h3>
+                        <button id="closePopup" class="p-1 hover:bg-gray-100 rounded-lg transition">
+                            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Search Input di Popup -->
+                    <div class="flex items-center bg-gray-100 rounded-lg px-4 py-3">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="Cari..." 
+                            class="ml-2 bg-transparent border-none focus:outline-none text-base w-full"
+                            autofocus
+                        >
+                    </div>
+                </div>
             </div>
-            
-            <!-- Search Input di Popup -->
-            <div class="flex items-center bg-gray-100 rounded-lg px-4 py-3">
-                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-                <input 
-                    type="text" 
-                    id="searchInput"
-                    placeholder="Cari..." 
-                    class="ml-2 bg-transparent border-none focus:outline-none text-base w-full"
-                    autofocus
-                >
-            </div>
-            
-            
-        </div>
-    </div>
             @yield('content')
         </main>
     </div>
 
-     <script>
+    <script>
         document.addEventListener('DOMContentLoaded', function () {
             const sidebar = document.getElementById('sidebar');
             const mainContent = document.getElementById('main-content');
@@ -90,6 +117,17 @@
             const userMenuBtn = document.getElementById('user-menu-btn');
             const userDropdown = document.getElementById('user-dropdown');
             const userMenuArrow = document.getElementById('user-menu-arrow');
+
+            // Load sidebar state dari sessionStorage
+            const sidebarCollapsed = sessionStorage.getItem('sidebarCollapsed') === 'true';
+            
+            // Terapkan state sidebar saat halaman dimuat
+            if (sidebarCollapsed) {
+                sidebar.classList.add('sidebar-collapsed');
+                collapseArrow?.classList.add('rotate-180');
+                mainContent.classList.remove('content-full');
+                mainContent.classList.add('content-shifted');
+            }
 
             // Dropdown menu toggles
             const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
@@ -131,14 +169,18 @@
                 });
             });
 
-            // Desktop Sidebar Collapse/Expand
+            // Desktop Sidebar Collapse/Expand dengan persistensi
             if (collapseBtn) {
                 collapseBtn.addEventListener('click', () => {
                     sidebar.classList.toggle('sidebar-collapsed');
                     collapseArrow.classList.toggle('rotate-180');
                     
+                    // Simpan state ke sessionStorage
+                    const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+                    sessionStorage.setItem('sidebarCollapsed', isCollapsed);
+                    
                     // Tutup semua dropdown saat collapse
-                    if (sidebar.classList.contains('sidebar-collapsed')) {
+                    if (isCollapsed) {
                         document.querySelectorAll('.dropdown-content').forEach(content => {
                             content.classList.add('hidden');
                         });
@@ -148,7 +190,7 @@
                     }
                     
                     // Adjust main content margin
-                    if (sidebar.classList.contains('sidebar-collapsed')) {
+                    if (isCollapsed) {
                         mainContent.classList.remove('content-full');
                         mainContent.classList.add('content-shifted');
                     } else {
@@ -228,7 +270,8 @@
             }
         });
     </script>
-     <script>
+    
+    <script>
         const searchBtn = document.getElementById('searchBtn');
         const searchPopup = document.getElementById('searchPopup');
         const closePopup = document.getElementById('closePopup');
@@ -238,7 +281,6 @@
         searchBtn.addEventListener('click', () => {
             searchPopup.classList.remove('hidden');
             searchPopup.classList.add('flex');
-            // Focus ke input setelah popup terbuka
             setTimeout(() => searchInput.focus(), 100);
         });
 

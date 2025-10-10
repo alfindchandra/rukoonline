@@ -3,6 +3,9 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Ruko\DashboardController as RukoDashboardController;
+use App\Http\Controllers\Admin\StockController;
+use App\Http\Controllers\Admin\StockReceiptController;
+use App\Http\Controllers\Admin\StockTransferController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -13,10 +16,35 @@ Route::middleware('guest')->group(function () {
 });
 
 // Admin Routes
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
-    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
-
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    
+    // Stock Routes
+    Route::prefix('stock')->name('stock.')->group(function () {
+        // Current Stock
+        Route::get('/', [StockController::class, 'index'])->name('index');
+        Route::get('/show/{id}', [StockController::class, 'show'])->name('show');
+        
+        // Stock Receipts (Penerimaan Barang)
+        Route::prefix('receipts')->name('receipts.')->group(function () {
+            Route::get('/', [StockReceiptController::class, 'index'])->name('index');
+            Route::get('/create', [StockReceiptController::class, 'create'])->name('create');
+            Route::post('/', [StockReceiptController::class, 'store'])->name('store');
+            Route::get('/{id}', [StockReceiptController::class, 'show'])->name('show');
+            Route::delete('/{id}', [StockReceiptController::class, 'destroy'])->name('destroy');
+        });
+        
+        // Stock Transfers (Transfer Antar Ruko)
+        Route::prefix('transfers')->name('transfers.')->group(function () {
+            Route::get('/', [StockTransferController::class, 'index'])->name('index');
+            Route::get('/create', [StockTransferController::class, 'create'])->name('create');
+            Route::post('/', [StockTransferController::class, 'store'])->name('store');
+            Route::get('/{id}', [StockTransferController::class, 'show'])->name('show');
+            Route::post('/{id}/cancel', [StockTransferController::class, 'cancel'])->name('cancel');
+        });
+    });
 });
+
 
 // Ruko Routes  
 Route::middleware(['auth', 'role:ruko'])->prefix('ruko')->group(function () {
