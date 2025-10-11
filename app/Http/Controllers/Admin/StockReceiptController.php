@@ -27,6 +27,15 @@ class StockReceiptController extends Controller
             $query->where('ruko_id', $request->ruko_id);
         }
 
+        // Filter by source (pusat atau supplier)
+        if ($request->filled('source')) {
+            if ($request->source == 'pusat') {
+                $query->where('source', 'pusat');
+            } else {
+                $query->where('source', 'supplier');
+            }
+        }
+
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -74,6 +83,7 @@ class StockReceiptController extends Controller
         $request->validate([
             'ruko_id' => 'required|exists:users,id',
             'receipt_date' => 'required|date',
+            'source' => 'required|in:pusat,supplier',
             'supplier_name' => 'nullable|string|max:255',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
@@ -93,7 +103,8 @@ class StockReceiptController extends Controller
                 'receipt_number' => $receiptNumber,
                 'ruko_id' => $request->ruko_id,
                 'receipt_date' => $request->receipt_date,
-                'supplier_name' => $request->supplier_name,
+                'source' => $request->source, // 'pusat' atau 'supplier'
+                'supplier_name' => $request->source == 'pusat' ? 'Pusat' : $request->supplier_name,
                 'notes' => $request->notes,
                 'status' => 'completed',
                 'created_by' => Auth::id(),
@@ -131,15 +142,17 @@ class StockReceiptController extends Controller
 
                 // Create stock movement
                 $movementNumber = 'MV' . str_pad(StockMovement::count() + 1, 8, '0', STR_PAD_LEFT);
+                $movementType = $request->source == 'pusat' ? 'in_pusat' : 'in'; // Tipe berbeda untuk pusat
+                
                 StockMovement::create([
                     'movement_number' => $movementNumber,
                     'product_id' => $item['product_id'],
                     'ruko_id' => $request->ruko_id,
-                    'type' => 'in',
+                    'type' => $movementType,
                     'quantity' => $item['quantity'],
                     'stock_before' => $stockBefore,
                     'stock_after' => $stock->quantity,
-                    'notes' => 'Penerimaan barang: ' . $receiptNumber,
+                    'notes' => 'Penerimaan dari ' . ($request->source == 'pusat' ? 'Pusat' : 'Supplier') . ': ' . $receiptNumber,
                     'created_by' => Auth::id(),
                 ]);
             }

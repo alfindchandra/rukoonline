@@ -100,7 +100,7 @@
                         </svg>
                     </button>
                     <div class="dropdown-content hidden ml-4 mt-2 space-y-1 sidebar-text">
-                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <a href="{{ route('admin.products.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
                             Daftar Produk
                         </a>
                         <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">

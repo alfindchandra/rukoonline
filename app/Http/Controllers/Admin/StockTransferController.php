@@ -32,6 +32,15 @@ class StockTransferController extends Controller
             $query->where('to_ruko_id', $request->to_ruko_id);
         }
 
+        // Filter by type (antar ruko atau dari pusat)
+        if ($request->filled('type')) {
+            if ($request->type == 'pusat') {
+                $query->where('from_ruko_id', null); // null = dari pusat
+            } else {
+                $query->whereNotNull('from_ruko_id');
+            }
+        }
+
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -66,8 +75,9 @@ class StockTransferController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'from_ruko_id' => 'required|exists:users,id',
-            'to_ruko_id' => 'required|exists:users,id|different:from_ruko_id',
+            'transfer_type' => 'required|in:pusat,ruko', // pusat = dari pusat, ruko = antar ruko
+            'from_ruko_id' => 'required_if:transfer_type,ruko|exists:users,id',
+            'to_ruko_id' => 'required|exists:users,id',
             'transfer_date' => 'required|date',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
@@ -76,15 +86,25 @@ class StockTransferController extends Controller
 
         DB::beginTransaction();
         try {
-            // Check stock availability
-            foreach ($request->items as $item) {
-                $stock = Stock::where('product_id', $item['product_id'])
-                    ->where('ruko_id', $request->from_ruko_id)
-                    ->first();
+            $transferType = $request->transfer_type;
+            $fromRukoId = $transferType == 'pusat' ? null : $request->from_ruko_id;
+            $toRukoId = $request->to_ruko_id;
 
-                if (!$stock || $stock->quantity < $item['quantity']) {
-                    $product = Product::find($item['product_id']);
-                    throw new \Exception("Stok {$product->name} tidak mencukupi.");
+            // Jika transfer antar ruko, check stok availability
+            if ($transferType == 'ruko') {
+                if ($fromRukoId == $toRukoId) {
+                    throw new \Exception("Ruko asal dan tujuan tidak boleh sama!");
+                }
+
+                foreach ($request->items as $item) {
+                    $stock = Stock::where('product_id', $item['product_id'])
+                        ->where('ruko_id', $fromRukoId)
+                        ->first();
+
+                    if (!$stock || $stock->quantity < $item['quantity']) {
+                        $product = Product::find($item['product_id']);
+                        throw new \Exception("Stok {$product->name} di ruko asal tidak mencukupi.");
+                    }
                 }
             }
 
@@ -96,11 +116,12 @@ class StockTransferController extends Controller
             // Create transfer header
             $transfer = StockTransfer::create([
                 'transfer_number' => $transferNumber,
-                'from_ruko_id' => $request->from_ruko_id,
-                'to_ruko_id' => $request->to_ruko_id,
+                'from_ruko_id' => $fromRukoId, // null jika dari pusat
+                'to_ruko_id' => $toRukoId,
                 'transfer_date' => $request->transfer_date,
+                'transfer_type' => $transferType, // 'pusat' atau 'ruko'
                 'notes' => $request->notes,
-                'status' => 'received', // Langsung received untuk simplicity
+                'status' => 'received',
                 'created_by' => Auth::id(),
                 'received_by' => Auth::id(),
                 'received_at' => now(),
@@ -116,34 +137,36 @@ class StockTransferController extends Controller
                     'received_quantity' => $item['quantity'],
                 ]);
 
-                // Decrease stock from source ruko
-                $fromStock = Stock::where('product_id', $item['product_id'])
-                    ->where('ruko_id', $request->from_ruko_id)
-                    ->first();
+                if ($transferType == 'ruko') {
+                    // Decrease stock from source ruko
+                    $fromStock = Stock::where('product_id', $item['product_id'])
+                        ->where('ruko_id', $fromRukoId)
+                        ->first();
 
-                $fromStockBefore = $fromStock->quantity;
-                $fromStock->quantity -= $item['quantity'];
-                $fromStock->save();
+                    $fromStockBefore = $fromStock->quantity;
+                    $fromStock->quantity -= $item['quantity'];
+                    $fromStock->save();
 
-                // Create movement for source
-                $movementNumber = 'MV' . str_pad(StockMovement::count() + 1, 8, '0', STR_PAD_LEFT);
-                StockMovement::create([
-                    'movement_number' => $movementNumber,
-                    'product_id' => $item['product_id'],
-                    'ruko_id' => $request->from_ruko_id,
-                    'type' => 'out',
-                    'quantity' => -$item['quantity'],
-                    'stock_before' => $fromStockBefore,
-                    'stock_after' => $fromStock->quantity,
-                    'notes' => 'Transfer keluar: ' . $transferNumber,
-                    'created_by' => Auth::id(),
-                ]);
+                    // Create movement for source
+                    $movementNumber = 'MV' . str_pad(StockMovement::count() + 1, 8, '0', STR_PAD_LEFT);
+                    StockMovement::create([
+                        'movement_number' => $movementNumber,
+                        'product_id' => $item['product_id'],
+                        'ruko_id' => $fromRukoId,
+                        'type' => 'out',
+                        'quantity' => -$item['quantity'],
+                        'stock_before' => $fromStockBefore,
+                        'stock_after' => $fromStock->quantity,
+                        'notes' => 'Transfer keluar ke ruko lain: ' . $transferNumber,
+                        'created_by' => Auth::id(),
+                    ]);
+                }
 
                 // Increase stock to destination ruko
                 $toStock = Stock::firstOrCreate(
                     [
                         'product_id' => $item['product_id'],
-                        'ruko_id' => $request->to_ruko_id,
+                        'ruko_id' => $toRukoId,
                     ],
                     ['quantity' => 0]
                 );
@@ -154,15 +177,17 @@ class StockTransferController extends Controller
 
                 // Create movement for destination
                 $movementNumber = 'MV' . str_pad(StockMovement::count() + 1, 8, '0', STR_PAD_LEFT);
+                $movementType = $transferType == 'pusat' ? 'in_pusat' : 'transfer';
+                
                 StockMovement::create([
                     'movement_number' => $movementNumber,
                     'product_id' => $item['product_id'],
-                    'ruko_id' => $request->to_ruko_id,
-                    'type' => 'transfer',
+                    'ruko_id' => $toRukoId,
+                    'type' => $movementType,
                     'quantity' => $item['quantity'],
                     'stock_before' => $toStockBefore,
                     'stock_after' => $toStock->quantity,
-                    'notes' => 'Transfer masuk: ' . $transferNumber,
+                    'notes' => 'Transfer masuk dari ' . ($transferType == 'pusat' ? 'Pusat' : 'Ruko lain') . ': ' . $transferNumber,
                     'created_by' => Auth::id(),
                 ]);
             }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Ruko\DashboardController as RukoDashboardController;
 use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\Admin\StockReceiptController;
 use App\Http\Controllers\Admin\StockTransferController;
+use App\Http\Controllers\Admin\ProductController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -43,6 +44,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
             Route::post('/{id}/cancel', [StockTransferController::class, 'cancel'])->name('cancel');
         });
     });
+
+    Route::prefix('produk')->name('products.')->group(function () {
+        Route::get('/', [ProductController::class, 'index'])->name('index');
+        Route::get('/create', [ProductController::class, 'create'])->name('create');
+        Route::post('/', [ProductController::class, 'store'])->name('store');
+        Route::get('/{id}', [ProductController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [ProductController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [ProductController::class, 'update'])->name('update');
+        Route::patch('/{id}/toggle-status', [ProductController::class, 'toggleStatus'])->name('toggle-status');
+        Route::delete('/{id}', [ProductController::class, 'destroy'])->name('destroy');
+});
 });
 
 

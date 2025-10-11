@@ -102,7 +102,10 @@
                     </div>
                 </div>
             </div>
-            @yield('content')
+            <div class="pt-12 md:pt-4">
+                @yield('content')
+            </div>
+            
         </main>
     </div>
 

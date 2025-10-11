@@ -146,7 +146,6 @@
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kode</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produk</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ruko</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stok</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
@@ -172,14 +171,12 @@
                                     @endif
                                 </div>
                                 <div class="ml-3">
-                                    <p class="text-sm font-medium text-gray-900">{{ $stock->product->name }}</p>
-                                    <p class="text-xs text-gray-500">{{ $stock->product->unit }}</p>
+                                    <p class="text-sm font-medium text-gray-900">{{ $stock->product->name }} / <span class="text-gray-500">{{ $stock->product->unit }} </p>
+                                    <p class="text-xs text-gray-600"> {{ $stock->product->category->name }}</span></p>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ $stock->product->category->name }}
-                        </td>
+                        
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {{ $stock->ruko->ruko_name }}
                         </td>
