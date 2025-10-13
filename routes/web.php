@@ -24,7 +24,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::prefix('stock')->name('stock.')->group(function () {
         // Current Stock
         Route::get('/', [StockController::class, 'index'])->name('index');
-        Route::get('/show/{id}', [StockController::class, 'show'])->name('show');
+        Route::get('/{id}', [StockController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [StockController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [StockController::class, 'update'])->name('update');
+        Route::get('/export/excel', [StockController::class, 'export'])->name('export');
+        Route::get('/print/pdf', [StockController::class, 'print'])->name('print');
+   
         
         // Stock Receipts (Penerimaan Barang)
         Route::prefix('receipts')->name('receipts.')->group(function () {
