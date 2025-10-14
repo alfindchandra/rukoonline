@@ -175,7 +175,7 @@
                         
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {{ $stock->ruko->ruko_name }}
-                        </td>
+                        </td> 
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="text-sm font-semibold {{ $stock->quantity <= $stock->product->min_stock ? 'text-orange-600' : 'text-gray-900' }}">
                                 {{ number_format($stock->quantity) }}

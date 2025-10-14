@@ -1,4 +1,5 @@
 <?php
+// app/Models/StockTransfer.php
 
 namespace App\Models;
 
@@ -14,6 +15,7 @@ class StockTransfer extends Model
         'from_ruko_id',
         'to_ruko_id',
         'transfer_date',
+        'transfer_type',
         'notes',
         'status',
         'created_by',
@@ -49,5 +51,20 @@ class StockTransfer extends Model
     public function receiver()
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+    
+    // Helper method to check if transfer is from central warehouse
+    public function isFromCentral()
+    {
+        return $this->transfer_type === 'pusat' || $this->from_ruko_id === null;
+    }
+    
+    // Helper method to get source name
+    public function getSourceNameAttribute()
+    {
+        if ($this->isFromCentral()) {
+            return 'Pusat';
+        }
+        return $this->fromRuko ? $this->fromRuko->ruko_name : '-';
     }
 }

@@ -8,9 +8,13 @@
                     </svg>
                     <span class="sidebar-text ml-3">Dashboard</span>
                 </a>
+                <a href="{{ route('admin.products.index') }}" class="nav-link flex items-center px-4 py-3">
+                    <svg class="w-5 h-5 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Pro v7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2025 Fonticons, Inc.--><path d="M240 64L320 64L320 120C320 133.3 330.7 144 344 144L424 144C437.3 144 448 133.3 448 120L448 64L528 64C554.5 64 576 85.5 576 112L576 528C576 554.5 554.5 576 528 576L419.2 576C427.4 561.9 432 545.5 432 528L432 368C442 354.6 448 338 448 320L448 288C448 243.8 412.2 208 368 208L192 208L192 112C192 85.5 213.5 64 240 64zM64 400L384 400L384 528C384 554.5 362.5 576 336 576L112 576C85.5 576 64 554.5 64 528L64 400zM80 256L368 256C385.7 256 400 270.3 400 288L400 320C400 337.7 385.7 352 368 352L80 352C62.3 352 48 337.7 48 320L48 288C48 270.3 62.3 256 80 256z"/></svg>
+                    <span class="sidebar-text ml-3">Produk</span>
+                </a>
 
                 <!-- Penjualan Dropdown -->
-                <div class="dropdown-menu">
+                <!-- <div class="dropdown-menu">
                     <button class="dropdown-toggle nav-link flex items-center justify-between w-full px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 group">
                         <div class="flex items-center">
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -31,7 +35,7 @@
                             Daftar Transaksi
                         </a>
                     </div>
-                </div>
+                </div> -->
 
                 <!-- Pusat -->
                 <div class="dropdown-menu">
@@ -47,7 +51,7 @@
                         </svg>
                     </button>
                     <div class="dropdown-content hidden ml-4 mt-2 space-y-1 sidebar-text">
-                        <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <a href="{{ route('admin.stock-receipts.index') }}" class="flex items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">
                            
                             Peneriamaan Barang
                         </a>
@@ -87,7 +91,7 @@
                 </div>
 
                 <!-- Produk Dropdown -->
-                <div class="dropdown-menu">
+                <!-- <div class="dropdown-menu">
                     <button class="dropdown-toggle nav-link flex items-center justify-between w-full px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200 group">
                         <div class="flex items-center">
                             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,7 +114,7 @@
                             Kategori
                         </a>
                     </div>
-                </div>
+                </div> -->
 
                 <!-- Laporan Dropdown -->
                 <div class="dropdown-menu">

@@ -60,17 +60,155 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M6 18L18 6M6 6l12 12"/>
                 </svg>
-            </button>
+            </button> 
         </div>
     @endif
 
-    {{-- ==== Informasi Produk ==== --}}
-    @include('admin.stock.partials._product_info')
+    {{-- Informasi Produk --}}
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+            <h3 class="text-lg font-bold text-white flex items-center">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+                Informasi Produk
+            </h3>
+        </div>
+        
+        <div class="p-6">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Product Image -->
+                <div class="lg:w-1/4">
+                    @if($stock->product->image)
+                        <img src="{{ asset('storage/' . $stock->product->image) }}" 
+                             alt="{{ $stock->product->name }}"
+                             class="w-full h-48 object-cover rounded-lg shadow-md">
+                    @else
+                        <div class="w-full h-48 bg-gray-200 rounded-lg flex items-center justify-center">
+                            <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                    @endif
+                </div>
 
-    {{-- ==== Kartu Status Stok ==== --}}
-    @include('admin.stock.partials._stock_cards')
+                <!-- Product Details -->
+                <div class="lg:w-3/4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Kode Produk</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ $stock->product->code }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Nama Produk</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ $stock->product->name }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Kategori</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ $stock->product->category->name }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Barcode</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ $stock->product->barcode ?? '-' }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Lokasi (Ruko)</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ $stock->ruko->name }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Satuan</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ $stock->product->unit }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Harga Jual</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">Rp {{ number_format($stock->product->price, 0, ',', '.') }}</p>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Stok Minimal</label>
+                        <p class="text-sm font-medium text-gray-900 mt-1">{{ number_format($stock->product->min_stock) }} {{ $stock->product->unit }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    {{-- ==== Navigasi Tab ==== --}}
+    {{-- Kartu Status Stok --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Stok Tersedia -->
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-100 text-sm font-medium">Stok Tersedia</p>
+                    <h3 class="text-3xl font-bold mt-2">{{ number_format($stock->quantity) }}</h3>
+                    <p class="text-green-100 text-xs mt-1">{{ $stock->product->unit }}</p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-xl">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nilai Stok -->
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium">Nilai Stok</p>
+                    <h3 class="text-3xl font-bold mt-2">Rp {{ number_format($stock->quantity * $stock->product->price, 0, ',', '.') }}</h3>
+                    <p class="text-blue-100 text-xs mt-1">Total nilai persediaan</p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-xl">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Stok -->
+        <div class="bg-gradient-to-br {{ $stock->quantity <= $stock->product->min_stock ? 'from-red-500 to-red-600' : 'from-purple-500 to-purple-600' }} rounded-2xl p-6 text-white shadow-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-white/80 text-sm font-medium">Status Stok</p>
+                    <h3 class="text-2xl font-bold mt-2">
+                        @if($stock->quantity == 0)
+                            Habis
+                        @elseif($stock->quantity <= $stock->product->min_stock)
+                            Rendah
+                        @else
+                            Aman
+                        @endif
+                    </h3>
+                    <p class="text-white/80 text-xs mt-1">
+                        @if($stock->quantity <= $stock->product->min_stock)
+                            Perlu restock segera
+                        @else
+                            Stok dalam kondisi baik
+                        @endif
+                    </p>
+                </div>
+                <div class="bg-white/20 p-4 rounded-xl">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Navigasi Tab --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-1">
         <nav class="flex space-x-1">
             <button @click="tab = 'overview'"
@@ -94,10 +232,71 @@
         </nav>
     </div>
 
-    {{-- ==== Konten Overview ==== --}}
-    @include('admin.stock.partials._overview')
+    {{-- Tab Overview --}}
+    <div x-show="tab === 'overview'" x-transition class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-teal-600 to-teal-700 px-6 py-4">
+            <h3 class="text-lg font-bold text-white flex items-center">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Informasi Tambahan
+            </h3>
+        </div>
+        
+        <div class="p-6 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-4">
+                    <h4 class="font-semibold text-gray-900 text-sm uppercase tracking-wide">Informasi Harga</h4>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Harga Modal</label>
+                        <p class="text-lg font-bold text-gray-900 mt-1">
+                            Rp {{ number_format($stock->product->cost_price ?? 0, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Harga Jual</label>
+                        <p class="text-lg font-bold text-gray-900 mt-1">
+                            Rp {{ number_format($stock->product->price, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    
+                    @if($stock->product->cost_price)
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Margin Keuntungan</label>
+                        <p class="text-lg font-bold text-green-600 mt-1">
+                            Rp {{ number_format($stock->product->price - $stock->product->cost_price, 0, ',', '.') }}
+                            <span class="text-sm">({{ number_format((($stock->product->price - $stock->product->cost_price) / $stock->product->cost_price) * 100, 1) }}%)</span>
+                        </p>
+                    </div>
+                    @endif
+                </div>
+                
+                <div class="space-y-4">
+                    <h4 class="font-semibold text-gray-900 text-sm uppercase tracking-wide">Deskripsi Produk</h4>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg min-h-[150px]">
+                        <p class="text-sm text-gray-700">
+                            {{ $stock->product->description ?? 'Tidak ada deskripsi' }}
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <label class="text-xs font-semibold text-gray-500 uppercase">Status Produk</label>
+                        <p class="mt-2">
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full {{ $stock->product->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                {{ $stock->product->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    {{-- ==== Tab Riwayat ==== --}}
+    {{-- Tab Riwayat --}}
     <div x-show="tab === 'history'" x-transition class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-4">
             <h3 class="text-lg font-bold text-white flex items-center">
@@ -110,36 +309,65 @@
         </div>
 
         <!-- Desktop View -->
-        <div class="hidden lg:block">
+        <div class="hidden lg:block overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Tanggal</th>
                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Tipe</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Jumlah</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Perubahan</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Stok Sebelum</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Stok Sesudah</th>
                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Keterangan</th>
                     <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Petugas</th>
                 </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-100">
-                @forelse($stock->histories as $history)
+                @forelse($histories as $history)
                     <tr class="hover:bg-gray-50 transition">
-                        <td class="px-6 py-4 text-sm text-gray-700">{{ $history->created_at->format('d M Y H:i') }}</td>
-                        <td class="px-6 py-4">
-                            <span class="px-3 py-1 text-xs font-semibold rounded-full 
-                                {{ $history->type === 'in' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                {{ $history->type === 'in' ? 'Masuk' : 'Keluar' }}
+                        <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                            {{ $history->created_at->format('d M Y H:i') }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            @php
+                                $typeLabels = [
+                                    'add' => ['label' => 'Tambah', 'class' => 'bg-green-100 text-green-800'],
+                                    'subtract' => ['label' => 'Kurang', 'class' => 'bg-red-100 text-red-800'],
+                                    'set' => ['label' => 'Set', 'class' => 'bg-blue-100 text-blue-800'],
+                                ];
+                                $typeInfo = $typeLabels[$history->type] ?? ['label' => $history->type, 'class' => 'bg-gray-100 text-gray-800'];
+                            @endphp
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full {{ $typeInfo['class'] }}">
+                                {{ $typeInfo['label'] }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-sm font-bold text-gray-900">
-                            {{ $history->type === 'in' ? '+' : '-' }}{{ number_format($history->quantity) }} {{ $stock->product->unit }}
+                        <td class="px-6 py-4 text-sm font-bold whitespace-nowrap {{ $history->quantity_change >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                            {{ $history->quantity_change >= 0 ? '+' : '' }}{{ number_format($history->quantity_change) }} {{ $stock->product->unit }}
                         </td>
-                        <td class="px-6 py-4 text-sm text-gray-700">{{ $history->description ?? '-' }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-700">{{ $history->user->name ?? 'System' }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                            {{ number_format($history->quantity_before) }} {{ $stock->product->unit }}
+                        </td>
+                        <td class="px-6 py-4 text-sm font-semibold text-gray-900 whitespace-nowrap">
+                            {{ number_format($history->quantity_after) }} {{ $stock->product->unit }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-700">
+                            {{ $history->notes ?? '-' }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-700 whitespace-nowrap">
+                            {{ $history->user->name ?? 'System' }}
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center py-6 text-gray-500 text-sm">Belum ada riwayat perubahan stok.</td>
+                        <td colspan="7" class="text-center py-8">
+                            <div class="flex flex-col items-center justify-center text-gray-400">
+                                <svg class="w-16 h-16 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                <p class="text-sm">Belum ada riwayat perubahan stok</p>
+                            </div>
+                        </td>
                     </tr>
                 @endforelse
                 </tbody>
@@ -148,21 +376,82 @@
 
         <!-- Mobile View -->
         <div class="lg:hidden divide-y divide-gray-100">
-            @forelse($stock->histories as $history)
-                <div class="p-4 flex justify-between items-start">
-                    <div>
-                        <p class="font-semibold text-gray-900">{{ $history->type === 'in' ? 'Stok Masuk' : 'Stok Keluar' }}</p>
-                        <p class="text-xs text-gray-500">{{ $history->created_at->format('d M Y H:i') }}</p>
-                        <p class="text-sm text-gray-700 mt-1">{{ $history->description ?? '-' }}</p>
+            @forelse($histories as $history)
+                <div class="p-4 space-y-2">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            @php
+                                $typeLabels = [
+                                    'add' => ['label' => 'Tambah', 'class' => 'bg-green-100 text-green-800'],
+                                    'subtract' => ['label' => 'Kurang', 'class' => 'bg-red-100 text-red-800'],
+                                    'set' => ['label' => 'Set', 'class' => 'bg-blue-100 text-blue-800'],
+                                ];
+                                $typeInfo = $typeLabels[$history->type] ?? ['label' => $history->type, 'class' => 'bg-gray-100 text-gray-800'];
+                            @endphp
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $typeInfo['class'] }}">
+                                {{ $typeInfo['label'] }}
+                            </span>
+                        </div>
+                        <span class="text-sm font-bold {{ $history->quantity_change >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                            {{ $history->quantity_change >= 0 ? '+' : '' }}{{ number_format($history->quantity_change) }}
+                        </span>
                     </div>
-                    <span class="text-sm font-bold {{ $history->type === 'in' ? 'text-green-600' : 'text-red-600' }}">
-                        {{ $history->type === 'in' ? '+' : '-' }}{{ number_format($history->quantity) }}
-                    </span>
+                    <div class="text-xs text-gray-500">
+                        {{ $history->created_at->format('d M Y H:i') }}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>
+                            <span class="text-gray-500">Sebelum:</span>
+                            <span class="font-medium">{{ number_format($history->quantity_before) }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Sesudah:</span>
+                            <span class="font-semibold">{{ number_format($history->quantity_after) }}</span>
+                        </div>
+                    </div>
+                    @if($history->notes)
+                    <div class="text-sm text-gray-700 bg-gray-50 p-2 rounded">
+                        {{ $history->notes }}
+                    </div>
+                    @endif
+                    <div class="text-xs text-gray-500">
+                        oleh: {{ $history->user->name ?? 'System' }}
+                    </div>
                 </div>
             @empty
-                <p class="text-center text-gray-500 py-6 text-sm">Belum ada riwayat perubahan stok.</p>
+                <div class="p-8 text-center">
+                    <div class="flex flex-col items-center justify-center text-gray-400">
+                        <svg class="w-16 h-16 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <p class="text-sm">Belum ada riwayat perubahan stok</p>
+                    </div>
+                </div>
             @endforelse
         </div>
+
+        <!-- Pagination -->
+        @if($histories->hasPages())
+        <div class="px-6 py-4 border-t border-gray-200">
+            {{ $histories->links() }}
+        </div>
+        @endif
     </div>
 </div>
+
+@push('styles')
+<style>
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        
+        body {
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+    }
+</style>
+@endpush
 @endsection

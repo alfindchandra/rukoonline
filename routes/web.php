@@ -19,6 +19,18 @@ Route::middleware('guest')->group(function () {
 // Admin Routes
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('stock-receipts')->name('stock-receipts.')->group(function () {
+        Route::get('/', [StockReceiptController::class, 'index'])->name('index');
+        Route::get('/create', [StockReceiptController::class, 'create'])->name('create');
+        Route::post('/store', [StockReceiptController::class, 'store'])->name('store');
+        Route::get('/{id}', [StockReceiptController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [StockReceiptController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [StockReceiptController::class, 'update'])->name('update');
+        Route::patch('/{id}/complete', [StockReceiptController::class, 'complete'])->name('complete');
+        Route::patch('/{id}/cancel', [StockReceiptController::class, 'cancel'])->name('cancel');
+        Route::delete('/{id}', [StockReceiptController::class, 'destroy'])->name('destroy');
+    });
     
     // Stock Routes
     Route::prefix('stock')->name('stock.')->group(function () {
@@ -33,20 +45,21 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         
         // Stock Receipts (Penerimaan Barang)
         Route::prefix('receipts')->name('receipts.')->group(function () {
-            Route::get('/', [StockReceiptController::class, 'index'])->name('index');
+            Route::get('/barang', [StockReceiptController::class, 'index'])->name('index');
             Route::get('/create', [StockReceiptController::class, 'create'])->name('create');
-            Route::post('/', [StockReceiptController::class, 'store'])->name('store');
+            Route::post('/store', [StockReceiptController::class, 'store'])->name('store');
             Route::get('/{id}', [StockReceiptController::class, 'show'])->name('show');
             Route::delete('/{id}', [StockReceiptController::class, 'destroy'])->name('destroy');
         });
         
         // Stock Transfers (Transfer Antar Ruko)
-        Route::prefix('transfers')->name('transfers.')->group(function () {
-            Route::get('/', [StockTransferController::class, 'index'])->name('index');
+         Route::prefix('transfers')->name('transfers.')->group(function () {
+            Route::get('/transfer', [StockTransferController::class, 'index'])->name('index');
             Route::get('/create', [StockTransferController::class, 'create'])->name('create');
-            Route::post('/', [StockTransferController::class, 'store'])->name('store');
+            Route::post('/transfer', [StockTransferController::class, 'store'])->name('store');
             Route::get('/{id}', [StockTransferController::class, 'show'])->name('show');
             Route::post('/{id}/cancel', [StockTransferController::class, 'cancel'])->name('cancel');
+            Route::get('/{id}/print', [StockTransferController::class, 'print'])->name('print');
         });
     });
 
